@@ -1,6 +1,6 @@
 # lightloader-rs
 
-[Lightloader](https://github.com/gorciu-official/Lightloader)'s rewrite in Rust.
+A yet another fire bootloader on the web. Specifically, it's the [Lightloader](https://github.com/gorciu-official/Lightloader)'s rewrite in Rust.
 
 ## Get it to work
 

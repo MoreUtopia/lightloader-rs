@@ -10,4 +10,4 @@ test = false
 bench = false
 
 [dependencies]
-uefi = "0.42.0"
+uefi = { version = "0.42.0", features = ["alloc", "global_allocator"] }
