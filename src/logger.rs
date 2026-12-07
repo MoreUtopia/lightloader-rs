@@ -12,26 +12,24 @@ macro_rules! print_log {
         let message_type = $type;
 
         uefi::system::with_stdout(|stdout| {
-            let color = match message_type {
-                $crate::logger::MessageType::Log => Color::Blue,
-                $crate::logger::MessageType::Panic => Color::Red,
+            let (color, label) = match message_type {
+                $crate::logger::MessageType::Log   => (Color::Blue, "log      "),
+                $crate::logger::MessageType::Panic => (Color::Red,  "panic    "),
             };
 
-            let label = match message_type {
-                $crate::logger::MessageType::Log => "log     ",
-                $crate::logger::MessageType::Panic => "panic   ",
-            };
-
-            let _ = stdout.set_color(Color::LightGray, Color::Black);
-            let _ = core::write!(stdout, "[lightloader] ");
-
-            let _ = stdout.set_color(color, Color::Black);
-            let _ = core::write!(stdout, "{} ", label);
-
-            let _ = stdout.set_color(Color::White, Color::Black);
-            let _ = core::writeln!(stdout, "| {}", format_args!($($arg)*));
-
-            let _ = stdout.set_color(Color::LightGray, Color::Black);
+            let _ = (|| -> Option<()> {
+                stdout.set_color(Color::LightGray, Color::Black).ok()?;
+                core::write!(stdout, "[lightloader] ").ok()?;
+            
+                stdout.set_color(color, Color::Black).ok()?;
+                core::write!(stdout, "{} ", label).ok()?;
+            
+                stdout.set_color(Color::White, Color::Black).ok()?;
+                core::writeln!(stdout, "| {}", format_args!($($arg)*)).ok()?;
+            
+                stdout.set_color(Color::LightGray, Color::Black).ok()?;
+                Some(())
+            })();
         });
     }};
 }
