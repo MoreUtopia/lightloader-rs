@@ -1,0 +1,13 @@
+[package]
+name = "lightloader-rs"
+version = "0.1.0"
+edition = "2024"
+
+[[bin]]
+name = "lightloader"
+path = "src/main.rs"
+test = false
+bench = false
+
+[dependencies]
+uefi = "0.42.0"

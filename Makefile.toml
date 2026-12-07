@@ -1,0 +1,68 @@
+[config]
+default_to_workspace = false
+skip_core_tasks = true
+
+[env]
+ARCH = "x86_64"
+TARGET = "x86_64-unknown-uefi"
+BOOTLOADER_NAME = "lightloader"
+OVMF_DIR = "target/ovmf"
+ESP_DIR = "target/esp"
+BASE_URL = "https://github.com/osdev0/edk2-ovmf-nightly-bins/releases/latest/download"
+ARCHIVE = "edk2-ovmf-bins.tar.gz"
+QEMU_FLAGS = ""
+
+[tasks.download-edk2]
+script_runner = "bash"
+script = '''
+set -euo pipefail
+code="$OVMF_DIR/ovmf-code-$ARCH.fd"
+vars="$OVMF_DIR/ovmf-vars-$ARCH.fd"
+
+if [ -f "$code" ] && [ -f "$vars" ]; then
+  exit 0
+fi
+
+mkdir -p "$OVMF_DIR"
+tmp="$(mktemp -d)"
+trap 'rm -rf "$tmp"' EXIT
+
+echo "Downloading $ARCHIVE"
+curl -fL -o "$tmp/$ARCHIVE" "$BASE_URL/$ARCHIVE"
+tar -xzf "$tmp/$ARCHIVE" -C "$tmp"
+
+for kind in code vars; do
+  src="$(find "$tmp" -type f -name "ovmf-$kind-$ARCH.fd" | head -n1)"
+  if [ -z "$src" ]; then
+    echo "Not found in archive: ovmf-$kind-$ARCH.fd" >&2
+    find "$tmp" -type f >&2
+    exit 1
+  fi
+  cp "$src" "$OVMF_DIR/ovmf-$kind-$ARCH.fd"
+done
+'''
+
+[tasks.build]
+command = "cargo"
+args = ["build"]
+
+[tasks.run-qemu]
+dependencies = ["download-edk2", "build"]
+script_runner = "bash"
+script = '''
+set -euo pipefail
+mkdir -p "$ESP_DIR/EFI/BOOT"
+cp "target/$TARGET/debug/$BOOTLOADER_NAME.efi" "$ESP_DIR/EFI/BOOT/BOOTX64.EFI"
+
+qemu-system-x86_64 \
+  -M q35 -m 256M \
+  -drive if=pflash,unit=0,format=raw,file="$OVMF_DIR/ovmf-code-$ARCH.fd",readonly=on \
+  -drive if=pflash,unit=1,format=raw,file="$OVMF_DIR/ovmf-vars-$ARCH.fd" \
+  -drive format=raw,file=fat:rw:"$ESP_DIR" \
+  -serial stdio \
+  $QEMU_FLAGS
+'''
+
+[tasks.clean-edk2]
+script_runner = "bash"
+script = 'rm -rf "$OVMF_DIR"'
