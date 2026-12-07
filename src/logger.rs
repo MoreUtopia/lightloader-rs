@@ -13,8 +13,8 @@ macro_rules! print_log {
 
         uefi::system::with_stdout(|stdout| {
             let (color, label) = match message_type {
-                $crate::logger::MessageType::Log   => (Color::Blue, "log      "),
-                $crate::logger::MessageType::Panic => (Color::Red,  "panic    "),
+                $crate::logger::MessageType::Log   => (Color::Blue, "log   "),
+                $crate::logger::MessageType::Panic => (Color::Red,  "panic "),
             };
 
             let _ = (|| -> Option<()> {
