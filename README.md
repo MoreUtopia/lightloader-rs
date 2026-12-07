@@ -1,6 +1,6 @@
 # lightloader-rs
 
-[Lightloader](https://github.com/gorciu-official/Lightloader)'s reqrite in Rust.
+[Lightloader](https://github.com/gorciu-official/Lightloader)'s rewrite in Rust.
 
 ## Get it to work
 
@@ -22,7 +22,7 @@ cargo build
 
 You should have Lightloader-rs in `target/x86_64-unknown-uefi/debug/lightloader.efi`
 
-Alternativelly, start it right now with QEMU:
+Alternativelly, you can start it right now with QEMU:
 
 ```
 cargo make run-qemu
